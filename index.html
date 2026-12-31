@@ -4,57 +4,346 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perceptron</title>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--acero:#20262e;--linea:#38414d;--claro:#eef1f4;--gris:#9aa6b4;--amarillo:#f2b705}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:flex;background:var(--claro);font:16px/1.4 Barlow,system-ui,sans-serif}
-nav{width:16rem;flex:none;background:var(--acero);color:var(--claro);display:flex;flex-direction:column}
-.franja{height:12px;background:repeating-linear-gradient(135deg,var(--amarillo) 0 14px,#111 14px 28px)}
-header{padding:1.5rem 1.25rem;border-bottom:1px solid var(--linea)}
-h1{margin:0;font:700 2.1rem/1 "Barlow Condensed",sans-serif;letter-spacing:.03em}
-header p{margin:.4rem 0 0;color:var(--gris)}
-ul{list-style:none;margin:0;padding:1rem 0}
-a{display:block;padding:.8rem 1.25rem;color:var(--claro);text-decoration:none;font:600 1.25rem "Barlow Condensed",sans-serif;border-left:6px solid transparent}
-a:hover,a:focus-visible{background:var(--linea)}
-a[aria-current="page"]{background:var(--linea);border-left-color:var(--amarillo);color:var(--amarillo)}
-footer{margin-top:auto;padding:1rem 1.25rem;border-top:1px solid var(--linea);color:var(--gris);font-size:.85rem}
-iframe{flex:1;min-width:0;height:100%;border:0;background:#fff}
-@media (max-width:700px){body{flex-direction:column}nav{width:100%}header,footer{display:none}ul{display:flex;overflow-x:auto;padding:0}a{white-space:nowrap}}
+body{margin:0;height:100vh;height:100dvh;display:flex;overflow:hidden;color:#e9efff;font:15px/1.5 "Exo 2",system-ui,sans-serif;background:radial-gradient(ellipse at 60% 40%,#152463,#070a1c 55%,#04050d)}
+nav{display:flex;flex-direction:column;gap:.4rem;width:220px;flex:none;padding:1.5rem 1rem;border-right:1px solid #ff7a4555;z-index:1}
+nav b{letter-spacing:.3em;margin:0 .8rem 1.5rem}
+nav button{font:inherit;color:inherit;background:none;border:0;border-left:3px solid transparent;border-radius:0 8px 8px 0;text-align:left;cursor:pointer;padding:.7rem .8rem}
+nav button:hover{background:#3b6cff22}
+nav button[aria-current="page"]{border-color:#ff7a45;background:#3b6cff33}
+.ir{font:inherit;color:inherit;border:0;cursor:pointer}
+#inicio{flex:1;position:relative;min-width:0;min-height:0}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+.texto{position:absolute;left:6%;top:8%;pointer-events:none}
+.texto .ir{pointer-events:auto}
+.controles{position:absolute;left:0;right:0;bottom:1rem;display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;padding:0 .5rem}
+.controles button{font:inherit;font-size:.85rem;color:inherit;background:#0b1030cc;border:1px solid #6f8cff66;border-radius:20px;padding:.35rem .9rem;cursor:pointer}
+.controles button[aria-pressed="true"]{border-color:#ff7a45}
+.controles small{width:100%;text-align:center;color:#9fb0d8}
+h1{font-size:clamp(1.8rem,4vw,3.2rem);line-height:1.1;margin:0 0 .5rem}
+.texto p{color:#9fb0d8;margin:0 0 1.5rem}
+.ir{background:linear-gradient(90deg,#2f56d9,#3b6cff);padding:.7rem 1.6rem;border-radius:8px;box-shadow:0 0 24px #3b6cff88}
+iframe{flex:1;border:0;background:#fff}
+[hidden]{display:none}
+@media (max-width:700px){body{flex-direction:column}nav{flex-direction:row;align-items:center;width:auto;padding:.5rem;border-right:0;border-bottom:1px solid #ff7a4555}nav b{letter-spacing:.1em;margin:0 auto 0 .3rem}nav button{padding:.4rem .5rem;font-size:.85rem}}
 </style>
 </head>
 <body>
 <nav>
-  <div class="franja"></div>
-  <header>
-    <h1>PERCEPTRON</h1>
-    <p>Control dimensional</p>
-  </header>
-  <ul id="menu"></ul>
-  <footer>Análisis de mediciones vs CMM</footer>
+  <b>PERCEPTRON</b>
+  <button id="bInicio" aria-current="page">Inicio</button>
+  <button id="bApp">Correlación T2</button>
 </nav>
-<iframe id="visor" title="Proyecto"></iframe>
+<main id="inicio">
+  <canvas id="c" aria-hidden="true"></canvas>
+  <div class="controles">
+    <small id="ayuda">Arrastra para girar · rueda o pellizco para acercar</small>
+    <button data-v="iso">Isométrica</button>
+    <button data-v="sup">Superior</button>
+    <button data-v="lat">Lateral</button>
+    <button data-v="fro">Frontal</button>
+    <button id="auto" aria-pressed="true">Giro automático</button>
+    <button id="nom" aria-pressed="false">Nombres</button>
+  </div>
+  <div class="texto">
+    <h1>Análisis<br>dimensional</h1>
+    <p>PERCEPTRON vs CMM</p>
+    <button class="ir" id="ir">Abrir Correlación T2</button>
+  </div>
+</main>
+<iframe id="visor" title="Correlación T2" hidden></iframe>
 <script>
-const PROYECTOS = [
-  { nombre: "Correlación T2", url: "https://maripes.github.io/Correlacion_T2/" }
-];
-const menu = document.getElementById("menu");
-const visor = document.getElementById("visor");
-PROYECTOS.forEach((p, i) => {
-  const li = document.createElement("li");
-  const a = document.createElement("a");
-  a.href = p.url;
-  a.textContent = p.nombre;
-  a.onclick = e => {
-    e.preventDefault();
-    menu.querySelectorAll("a").forEach(x => x.removeAttribute("aria-current"));
-    a.setAttribute("aria-current", "page");
-    visor.src = p.url;
+const URL_APP="https://maripes.github.io/Correlacion_T2/";
+const $=id=>document.getElementById(id);
+function ver(app){
+  $("inicio").hidden=app; $("visor").hidden=!app;
+  if(app&&!$("visor").src)$("visor").src=URL_APP;
+  $("bApp").toggleAttribute("aria-current",app); $("bInicio").toggleAttribute("aria-current",!app);
+  if(app)$("bApp").setAttribute("aria-current","page"); else {$("bInicio").setAttribute("aria-current","page");medir()}
+}
+$("bApp").onclick=$("ir").onclick=()=>ver(true);
+$("bInicio").onclick=()=>ver(false);
+
+const c=$("c"),g=c.getContext("2d");
+function medir(){c.width=c.clientWidth*devicePixelRatio;c.height=c.clientHeight*devicePixelRatio}
+addEventListener("resize",medir);medir();
+
+// Chasis trazado sobre la vista superior de Perceptron (coordenadas en pixeles de esa vista)
+const lineas=[];
+const L=(a,b)=>lineas.push([a,b]);
+const U=1/320;
+const altos=[[225,.75],[470,.75],[600,.7],[780,.45],[1430,.45],[1560,.7],[1650,.85],[1780,.7],[1975,.65]];
+function alto(x){
+  if(x<=altos[0][0])return altos[0][1];
+  for(let i=1;i<altos.length;i++){const[a,p]=altos[i-1],[b,q]=altos[i];if(x<=b)return p+(q-p)*(x-a)/(b-a)}
+  return altos[altos.length-1][1];
+}
+const W=(x,z,y)=>[(x-1098)*U,y===undefined?alto(x):y,(z-924)*U];
+// Caras para el sombreado; los contornos se dibujan como aristas
+const caras=[];
+function cara(v,hueco){caras.push({v,hueco})}
+function solido(a,b,aristas=true){
+  cara(a);cara(b);
+  a.forEach((v,i)=>{const j=(i+1)%a.length;cara([v,a[j],b[j],b[i]]);if(aristas){L(v,a[j]);L(b[i],b[j])}});
+}
+// Contorno extruido
+function placa(pts,g=.1,dy=0){
+  const a=pts.map(([x,z])=>W(x,z,alto(x)+dy+g/2)), b=a.map(([x,y,z])=>[x,y-g,z]);
+  solido(a,b);a.forEach((v,i)=>L(v,b[i]));
+}
+const rect=(x1,z1,x2,z2,g,dy)=>placa([[x1,z1],[x2,z1],[x2,z2],[x1,z2]],g,dy);
+const circulo=(x,z,r,y,n)=>Array.from({length:n},(_,i)=>W(x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n),y));
+// Buje o torre vertical
+function aro(x,z,r,g=.14,dy=0,n=16){
+  const y=alto(x)+dy;solido(circulo(x,z,r,y+g/2,n),circulo(x,z,r,y-g/2,n));
+}
+function barreno(x,z,r,y){
+  for(const h of[y,y-.002]){const c=circulo(x,z,r,h,10);cara(c,true);c.forEach((v,i)=>L(v,c[(i+1)%c.length]))}
+}
+const ojo=(x,z,r,g=.14,dy=0)=>{aro(x,z,r,g,dy);barreno(x,z,r*.45,alto(x)+dy+g/2+.004);barreno(x,z,r*.45,alto(x)+dy-g/2-.004)};
+// Travesaño tubular que sigue una ruta [x, z, desnivel]
+function tubo(ruta,r){
+  const n=10, aros=[];
+  for(let i=1;i<ruta.length;i++){
+    const[px,pz,py=0]=ruta[i-1],[x,z,y=0]=ruta[i];
+    for(let k=i>1?1:0;k<=4;k++){
+      const xx=px+(x-px)*k/4, zz=pz+(z-pz)*k/4, yy=alto(xx)+py+(y-py)*k/4;
+      aros.push(Array.from({length:n},(_,m)=>{const t=m*2*Math.PI/n;return W(xx+r*Math.cos(t),zz,yy+r*U*Math.sin(t))}));
+    }
+  }
+  for(let i=1;i<aros.length;i++)aros[i].forEach((v,m)=>{
+    const s=(m+1)%n;cara([aros[i-1][m],aros[i-1][s],aros[i][s],v]);
+    if(m%5===0)L(aros[i-1][m],v);
+  });
+  [aros[0],aros[aros.length-1]].forEach(a=>a.forEach((v,m)=>L(v,a[(m+1)%n])));
+}
+// Larguero de caja, por tramos para que siga las elevaciones: [x, borde superior, borde inferior]
+function larguero(t,al=.22){
+  const p=[];
+  for(let i=1;i<t.length;i++){
+    const[a,b]=[t[i-1],t[i]], n=Math.ceil((b[0]-a[0])/45);
+    for(let k=i>1?1:0;k<=n;k++)p.push(a.map((v,m)=>v+(b[m]-v)*k/n));
+  }
+  const sec=([x,z1,z2])=>{const y=alto(x);return[W(x,z1,y+al/2),W(x,z2,y+al/2),W(x,z2,y-al/2),W(x,z1,y-al/2)]};
+  p.forEach((q,i)=>{
+    if(!i)return;
+    const a=sec(p[i-1]), b=sec(q);
+    a.forEach((v,k)=>{const j=(k+1)%4;cara([v,a[j],b[j],b[k]]);L(v,b[k])});
+  });
+  [sec(p[0]),sec(p[p.length-1])].forEach(a=>{cara(a);a.forEach((v,k)=>L(v,a[(k+1)%4]))});
+}
+// Trazado sobre la vista superior completa del escaneo (pixeles de esa captura, espejeada)
+const ejeX=[[15,1975],[53,1928],[285,1720],[362,1648],[578,1435],[635,1377],[1103,1062],[1465,720],[1640,575],[1718,470],[1810,400],[1905,294],[1975,222]];
+function mx(p){
+  let i=1;while(i<ejeX.length-1&&p>ejeX[i][0])i++;
+  const[a,A]=ejeX[i-1],[b,B]=ejeX[i];return A+(B-A)*(p-a)/(b-a);
+}
+const mz=p=>924+(p-797)*.92;
+const P=(x,y)=>[mx(x),mz(y)];
+const forma=(pts,g,dy)=>placa(pts.map(p=>P(...p)),g,dy);
+const caja=(x1,y1,x2,y2,g,dy)=>forma([[x1,y1],[x2,y1],[x2,y2],[x1,y2]],g,dy);
+const agujero=(x,y,r,dy=.075)=>barreno(mx(x),mz(y),r,alto(mx(x))+dy);
+// Oreja: placa con esquinas recortadas y barreno pasante
+function oreja(x,y,w,a,r=13){
+  forma([[x-w,y-a*.5],[x-w*.5,y-a],[x+w*.5,y-a],[x+w,y-a*.5],[x+w,y+a],[x-w,y+a]].map(([u,v])=>[u,v]),.13);
+  agujero(x,y,r);agujero(x,y,r,-.075);
+}
+const abajo=(x,y,w,a,r=13)=>{forma([[x-w,y-a],[x+w,y-a],[x+w,y+a*.5],[x+w*.5,y+a],[x-w*.5,y+a],[x-w,y+a*.5]],.13);agujero(x,y,r);agujero(x,y,r,-.075)};
+// Largueros: [x, borde exterior, borde interior]
+const riel=t=>larguero(t.map(([x,a,b])=>[mx(x),mz(a),mz(b)]).sort((p,q)=>p[0]-q[0]),.2);
+riel([[12,625,652],[240,620,650],[340,624,653],[400,631,658],[470,634,656],[540,613,640],[600,601,630],[680,589,618],[760,580,610],[1000,579,610],[1190,578,612],[1270,578,625],[1350,582,640],[1440,590,652],[1530,620,662],[1580,636,668],[1640,643,670],[1780,642,672],[1975,642,671]]);
+riel([[12,946,975],[240,949,978],[340,946,974],[400,942,969],[470,944,966],[540,956,983],[600,964,995],[680,976,1006],[760,985,1015],[1000,985,1016],[1190,983,1017],[1270,972,1017],[1350,955,1014],[1440,943,1005],[1530,932,973],[1580,927,958],[1640,924,952],[1780,922,952],[1975,922,951]]);
+
+// ---- Parte final: marco trasero y soporte central ----
+caja(89,652,118,946,.09,-.04);caja(213,650,235,949,.09,-.04);
+forma([[119,754],[216,757],[216,822],[119,820]],.14,.02);forma([[145,765],[178,760],[196,778],[184,815],[160,812]],.03,.1);
+for(const y of[684,834])caja(234,y,247,y+80,.06,-.04);
+for(const y of[697,718,741,848,870,892])agujero(240,y,3,-.005);
+// Puntas traseras con orejas
+oreja(53,592,22,27);abajo(53,1005,22,27);oreja(40,932,13,14,8);
+// ---- Parte trasera ----
+for(const s of[1,-1]){
+  const Y=y=>797+s*(y-797);
+  const x=mx(365),z=mz(Y(587));
+  aro(x,z,48,.24,.06,20);aro(x,z,34,.04,.2,18);barreno(x,z,7,alto(x)+.225);
+  for(let k=0;k<5;k++)barreno(x+21*Math.cos(k*1.256+.4),z+21*Math.sin(k*1.256+.4),3.5,alto(x)+.225);
+  forma([[258,Y(585)],[268,Y(555)],[300,Y(553)],[313,Y(575)],[315,Y(625)],[262,Y(625)]],.14);
+  agujero(286,Y(577),12);agujero(286,Y(577),12,-.075);
+  forma([[460,Y(595)],[490,Y(595)],[490,Y(625)],[460,Y(625)]],.12,.1);
+  forma([[456,Y(650)],[474,Y(650)],[472,Y(688)],[456,Y(688)]],.06);
+}
+// Puente trasero: brazos, puente curvo y barrenos
+const puente=[[330,632,398,-.02],[337,700,385,-.09],[345,750,375,-.12],[345,845,375,-.12],[337,895,385,-.09],[330,962,398,-.02]];
+for(let i=1;i<puente.length;i++){
+  const[a,b]=[puente[i-1],puente[i]];
+  const s=d=>[[a[0],a[1],a[3]],[a[2],a[1],a[3]],[b[2],b[1],b[3]],[b[0],b[1],b[3]]].map(([x,y,dy])=>W(mx(x),mz(y),alto(mx(x))+dy+d));
+  solido(s(.07),s(-.07));
+}
+for(const y of[728,868]){const x=mx(360),z=mz(y),t=alto(x)-.06;solido(circulo(x,z,24,t+.04,14),circulo(x,z,24,t-.04,14));barreno(x,z,15,t+.045)}
+for(const[y,r]of[[672,7],[798,8],[924,7]])agujero(358,y,r,-.04);
+// Travesaño tubular curvo
+tubo([[mx(577),mz(625),0],[mx(577),mz(700),0],[mx(577),mz(750),-.11],[mx(577),mz(845),-.11],[mx(577),mz(900),0],[mx(577),mz(968),0]],15);
+forma([[590,732],[606,732],[606,760],[590,760]],.05,-.08);forma([[596,762],[632,766],[632,772],[596,770]],.04,-.08);
+// Orejas y ganchos de la zona media trasera
+oreja(636,566,30,30);abajo(636,1031,30,30);
+for(const y of[572,1025]){const x=mx(683),z=mz(y);aro(x,z,13,.1,.03,10);barreno(x,z,5,alto(x)+.083)}
+forma([[722,529],[760,532],[780,545],[806,580],[752,580],[755,552]],.1,.04);
+forma([[722,1070],[760,1067],[780,1055],[806,1014],[752,1014],[755,1048]],.1,.04);
+// ---- Parte media ----
+tubo([[mx(1109),mz(605)],[mx(1109),mz(990)]],13);
+oreja(1103,548,28,30);abajo(1103,1049,28,30);
+caja(900,842,928,992,.11,.01);caja(898,829,930,848,.15,.01);
+for(const x of[1016,1031])caja(x,612,x+4,646,.04);
+forma([[1270,615],[1352,620],[1340,655],[1338,690],[1294,690],[1292,665],[1275,665]],.17,-.05);
+forma([[1270,978],[1352,972],[1340,940],[1338,905],[1292,905],[1292,940],[1275,975]],.17,-.05);
+// ---- Parte delantera ----
+for(const s of[1,-1]){
+  const Y=y=>s>0?y:1594-y;
+  // Silleta de suspensión con media luna
+  forma([[1372,Y(578)],[1388,Y(560)],[1440,Y(538)],[1470,Y(530)],[1505,Y(560)],[1515,Y(608)],[1440,Y(596)]],.14);
+  forma([[1468,Y(516)],[1500,Y(511)],[1520,Y(525)],[1533,Y(560)],[1540,Y(614)],[1515,Y(612)],[1508,Y(562)],[1492,Y(532)]],.1,.03);
+  agujero(1469,Y(557),13);agujero(1469,Y(557),13,-.075);
+  // Torre delantera
+  const x=mx(1718),z=mz(Y(605));
+  aro(x,z,39,.24,.07,20);aro(x,z,26,.04,.21,16);barreno(x,z,6,alto(x)+.235);
+  for(const a of[.6,2.2,4.4])barreno(x+17*Math.cos(a),z+17*Math.sin(a),3.5,alto(x)+.235);
+  forma([[1668,Y(618)],[1752,Y(615)],[1760,Y(643)],[1665,Y(645)]],.14,.03);
+  // Soporte de motor
+  forma([[1662,Y(672)],[1696,Y(668)],[1712,Y(682)],[1708,Y(705)],[1686,Y(716)],[1660,Y(712)]],.14,.02);
+  agujero(1684,Y(692),6,.095);
+  // Placa delantera con barreno y tirante
+  forma([[1882,Y(540)],[1928,Y(540)],[1928,Y(642)],[1886,Y(642)],[1886,Y(600)],[1880,Y(585)]],.13);
+  agujero(1905,Y(605),12);agujero(1905,Y(605),12,-.075);
+  forma([[1808,Y(628)],[1872,Y(560)],[1884,Y(562)],[1884,Y(578)],[1826,Y(642)]],.08);
+  caja(1968,Math.min(Y(619),Y(694)),1975,Math.max(Y(619),Y(694)),.14);
+}
+abajo(1436,1068,14,13,7);
+// Travesaño del puente delantero y travesaño de motor
+for(const[a,b,d1,d2]of[[672,720,0,-.09],[720,875,-.09,-.09],[875,920,-.09,0]]){
+  const s=d=>[[1776,a,d1],[1808,a,d1],[1808,b,d2],[1776,b,d2]].map(([x,y,dy])=>W(mx(x),mz(y),alto(mx(x))+dy+d));
+  solido(s(.07),s(-.09));
+}
+caja(1808,648,1822,947,.08,.02);
+caja(1620,670,1655,928,.11,-.04);caja(1600,832,1648,875,.1,-.02);caja(1652,862,1712,905,.11,-.01);
+// Puntos: [nombre, etiqueta x, z, punto x, z]
+const nombres=[["7201R",109,327,288,720],["7200R",109,409,289,735],["7002R",141,489,290,753],["3126R",120,590,229,757],["3125R",120,698,218,785],["3124R",107,804,228,817],["3124L",119,922,228,1024],["3125L",119,1027,218,1054],["3126L",119,1132,227,1083],["7002L",141,1233,289,1085],["7200L",107,1344,289,1099],["7201L",108,1428,289,1118],["3004R",297,496,401,805],["3005R",391,496,430,805],["3000R",342,578,431,767],["3006R",579,498,509,767],["3007R",680,499,552,807],["3003R",631,581,581,809],["3000L",387,1161,400,1041],["3003L",620,1166,578,1043],["3004L",340,1239,401,1041],["3005L",436,1241,429,1041],["3006L",578,1248,549,1043],["3007L",673,1249,505,1080],["7203R",660,284,709,704],["7202R",756,285,724,704],["7005R",863,286,739,702],["7006R",995,288,1042,694],["7204R",1090,290,1062,695],["7205R",1177,291,1082,696],["7208R",1281,292,1082,699],["7207R_706",1440,295,1377,724],["7206R_706",1560,297,1391,724],["7007R_706",1710,300,1391,750],["7280R",1838,304,1515,762],["7008BR_706",2098,345,1735,735],["7008ARH_706",2090,437,1724,750],["7008RH_706",2092,527,1724,735],["7009BRH_706",2086,619,1935,731],["7009RH_706",2074,706,1935,745],["7009ARH_706",2080,817,1935,765],["7010LH_706",2084,905,1939,1076],["7009ALH_706",2075,1006,1924,1125],["7009LH_706",2063,1084,1923,1125],["7009BLH_706",2075,1185,1923,1141],["7008ALH_706",2064,1269,1713,1116],["7008LH_706",2051,1358,1713,1135],["7008BLH_706",2057,1469,1711,1156],["7016R_706",977,543,1241,723],["7017R_706",1107,545,1288,712],["7018R_706",1240,547,1515,762],["7019R_706",1371,548,1365,724],["7020R_706",1506,548,1554,766],["7021R_706",1638,547,1583,767],["SL-1R_706",1767,549,1646,913],["SL-2R_706",1894,551,1627,916],["5001R",959,660,1090,757],["1000R",834,699,913,727],["7027R",712,755,757,783],["7029R",1002,757,953,785],["7026R",712,840,757,840],["7028R",1001,840,953,860],["7026L",712,924,757,955],["7028L",999,924,953,950],["7027L",712,1009,845,1055],["7029L",998,1008,874,1058],["FST_3_706",1108,874,1191,961],["F-T4W_706",1108,956,1181,977],["F-T-2W-_706",1323,922,1195,977],["7035L",1135,1037,1054,1056],["11RH_706",1256,805,1241,723],["12RH_706",1377,806,1306,729],["RDM-2_706",1536,828,1428,876],["RDM-1_706",1535,939,1428,901],["11LH_706",1270,1059,1235,1128],["12LH_706",1389,1062,1301,1126],["Ref-7010LH_Gral",1841,1009,1939,1076],["1000L",844,1111,906,1132],["5001L",969,1158,1086,1106],["7016L_706",960,1225,1284,1135],["7017L_706",1090,1226,1279,1163],["7018L_706",1222,1229,1509,1115],["7019L_706",1354,1230,1309,1143],["7020L_706",1482,1232,1548,1113],["7021L_706",1614,1237,1577,1113],["SL-1L_706",1743,1238,1627,965],["SL-2L_706",1868,1239,1645,970],["7203L",662,1447,703,1151],["7202L",753,1449,718,1151],["7012L",842,1452,732,1151],["7005L",955,1454,750,1175],["7208L",1097,1459,1070,1167],["7205L",1188,1460,1035,1158],["7204L",1277,1461,1035,1165],["7006L",1372,1461,1055,1163],["7207L_706",1505,1466,1354,1132],["7206L_706",1624,1467,1370,1132],["7280L",1726,1466,1532,1114],["7007L_706",1866,1465,1386,1125]];
+const puntos=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()]);
+const quieto=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+let ang=.6, elev=.45, zoom=1, auto=!quieto, verNombres=false, antes=0, panX=0, panY=0;
+function dibujar(t){
+  const w=c.width,h=c.height,d=devicePixelRatio;
+  const dt=Math.min(t-antes,50);antes=t;
+  if(auto&&!dedos.size)ang+=dt*.00008;
+  g.clearRect(0,0,w,h);
+  const P=puntos.map(([x,y,v])=>[x*w,(y*h+(quieto?0:t*.006*(v+.3)))%h]);
+  g.lineWidth=d*.6;
+  P.forEach((a,i)=>{
+    g.fillStyle=i%9?"#9db4ff":"#ff8a50";g.fillRect(a[0],a[1],2*d,2*d);
+    P.slice(i+1).forEach(b=>{if(Math.hypot(a[0]-b[0],a[1]-b[1])<90*d){g.strokeStyle="#6f8cff22";g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke()}});
+  });
+  const ancho=w>700*d;
+  const ox=$("inicio").offsetLeft*d, oy=$("inicio").offsetTop*d;
+  let cx,cy,s;
+  if(verNombres){
+    // Encuadre para que quepan todas las etiquetas
+    const libre=h-oy-95*d;
+    s=Math.min((w-ox)/(2180*U),libre/(1230*U));
+    cx=ox+(w-ox)/2-30*U*s; cy=oy+libre/2+44*U*s;
+    s*=zoom; cx=ox+(w-ox)/2+(cx-ox-(w-ox)/2)*zoom; cy=oy+libre/2+(cy-oy-libre/2)*zoom;
+  }else{
+    cx=ox+(w-ox)*(ancho?.58:.5); cy=oy+(h-oy)*(ancho?.55:.56); s=Math.min(w*(ancho?.13:.15),h*.18)*zoom;
+  }
+  cx+=panX*d; cy+=panY*d;
+  const ce=Math.cos(elev), se=Math.sin(elev);
+  const pr=([x,y,z])=>{
+    const X=x*Math.cos(ang)+z*Math.sin(ang), Zr=-x*Math.sin(ang)+z*Math.cos(ang), Y=y-.6;
+    const Y2=Y*ce-Zr*se, k=12/(12+Zr*ce+Y*se);
+    return[cx+X*s*k,cy-Y2*s*k];
   };
-  li.append(a);
-  menu.append(li);
-  if (i === 0) a.click();
-});
+  const gr=g.createLinearGradient(cx-2*s,cy+s,cx+2*s,cy-s);
+  gr.addColorStop(0,"#3b6cff");gr.addColorStop(.55,"#b9a6ff");gr.addColorStop(1,"#ff6a3d");
+  const giroV=([x,y,z])=>{const Zr=-x*Math.sin(ang)+z*Math.cos(ang);return[x*Math.cos(ang)+z*Math.sin(ang),(y-.6)*ce-Zr*se,Zr*ce+(y-.6)*se]};
+  caras.map(f=>{
+    const q=f.v.map(giroV);
+    return{f,q,z:q.reduce((t,p)=>t+p[2],0)/q.length};
+  }).sort((a,b)=>b.z-a.z).forEach(({f,q})=>{
+    const[A,B,C]=q, u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]], v=[C[0]-A[0],C[1]-A[1],C[2]-A[2]];
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    const luz=Math.abs(n[0]*-.3+n[1]*.55-n[2]*.78)/(Math.hypot(...n)||1);
+    const k=Math.round(70+165*luz);
+    g.fillStyle=g.strokeStyle=f.hueco?"#070a1c":`rgb(${k},${k},${Math.min(255,k+14)})`;
+    g.lineWidth=d*.6;g.beginPath();f.v.forEach((p,i)=>g[i?"lineTo":"moveTo"](...pr(p)));g.closePath();g.fill();g.stroke();
+  });
+  g.strokeStyle=gr;g.globalAlpha=.22;g.lineWidth=d*.7;
+  g.beginPath();lineas.forEach(([a,b])=>{g.moveTo(...pr(a));g.lineTo(...pr(b))});g.stroke();
+  g.globalAlpha=1;
+  // Línea de escaneo
+  const sx=quieto?.8:Math.sin(t*.0012)*2.4;
+  g.strokeStyle="#ff7a45";g.shadowColor="#ff5a2a";g.shadowBlur=20*d;g.lineWidth=2*d;
+  g.beginPath();[[sx,0,-.9],[sx,1.3,-.9],[sx,1.3,.9],[sx,0,.9]].forEach((p,i)=>g[i?"lineTo":"moveTo"](...pr(p)));g.closePath();g.stroke();
+  g.shadowBlur=0;
+  if(verNombres){
+    const f=19*U*s;
+    g.font=`700 ${f}px "Exo 2",sans-serif`;g.textAlign="center";g.textBaseline="middle";
+    const et=nombres.map(([n,lx,lz,ax,az])=>[n,pr(W(lx,lz,.6)),pr(W(ax,az))]);
+    g.lineWidth=d*.7;g.strokeStyle="#ff7a4599";g.beginPath();
+    et.forEach(([,a,b])=>{g.moveTo(...a);g.lineTo(...b)});g.stroke();
+    g.fillStyle="#ff7a45";const q=Math.max(2*d,7*U*s);
+    et.forEach(([,,[x,y]])=>g.fillRect(x-q/2,y-q/2,q,q));
+    g.lineWidth=d*.6;g.strokeStyle="#6f8cff";
+    et.forEach(([n,[x,y]])=>{
+      const m=g.measureText(n).width+f*.5;
+      g.fillStyle="#0b1030ee";g.fillRect(x-m/2,y-f*.7,m,f*1.4);g.strokeRect(x-m/2,y-f*.7,m,f*1.4);
+      g.fillStyle="#fff";g.fillText(n,x,y+f*.05);
+    });
+  }
+  requestAnimationFrame(dibujar);
+}
+
+// Interacción
+const dedos=new Map();
+const limitar=(v,a,b)=>Math.max(a,Math.min(b,v));
+function giro(v){auto=v;$("auto").setAttribute("aria-pressed",v)}
+giro(auto);
+// Acerca manteniendo fijo el punto bajo el cursor o entre los dedos
+function acercar(factor,x,y){
+  const z=limitar(zoom*factor,.5,10), r=z/zoom;
+  const ox=$("inicio").offsetLeft, oy=$("inicio").offsetTop;
+  const mx=ox+(innerWidth-ox)/2, my=oy+(innerHeight-oy-(verNombres?95:0))/2;
+  panX=(x-mx)*(1-r)+panX*r; panY=(y-my)*(1-r)+panY*r; zoom=z;
+}
+c.oncontextmenu=e=>e.preventDefault();
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);dedos.set(e.pointerId,[e.clientX,e.clientY]);giro(false)};
+c.onpointerup=c.onpointercancel=e=>dedos.delete(e.pointerId);
+c.onpointermove=e=>{
+  const a=dedos.get(e.pointerId);if(!a)return;
+  const b=[e.clientX,e.clientY], dx=b[0]-a[0], dy=b[1]-a[1];
+  if(dedos.size===1){
+    if(verNombres||e.shiftKey||(e.buttons&2)){panX+=dx;panY+=dy}
+    else{ang-=dx*.008;elev=limitar(elev+dy*.008,-1.57,1.57)}
+  }else{
+    const o=[...dedos].find(([id])=>id!==e.pointerId)[1];
+    const antesD=Math.hypot(a[0]-o[0],a[1]-o[1]), ahora=Math.hypot(b[0]-o[0],b[1]-o[1]);
+    panX+=dx/2;panY+=dy/2;
+    if(antesD)acercar(ahora/antesD,(b[0]+o[0])/2,(b[1]+o[1])/2);
+  }
+  dedos.set(e.pointerId,b);
+};
+c.addEventListener("wheel",e=>{e.preventDefault();acercar(Math.exp(-e.deltaY*.001),e.clientX,e.clientY)},{passive:false});
+const vistas={iso:[.6,.45],sup:[0,1.57],lat:[0,0],fro:[-1.5708,0]};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{[ang,elev]=vistas[b.dataset.v];zoom=1;panX=panY=0;giro(false)});
+$("auto").onclick=()=>giro(!auto);
+$("nom").onclick=()=>{
+  verNombres=!verNombres;$("nom").setAttribute("aria-pressed",verNombres);
+  [ang,elev]=vistas[verNombres?"sup":"iso"];zoom=1;panX=panY=0;giro(false);
+  document.querySelector(".texto").hidden=verNombres;
+  $("ayuda").textContent=verNombres?"Arrastra para mover · rueda o pellizco para acercar":"Arrastra para girar · rueda o pellizco para acercar";
+};
+requestAnimationFrame(dibujar);
 </script>
 </body>
 </html>
