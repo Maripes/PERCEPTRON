@@ -4,64 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perceptron</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{--fondo:#f5f6f8;--panel:#ffffff;--texto:#1f2937;--suave:#6b7280;--linea:#dfe3e8;--acento:#f2b705;--acento-suave:#fff6d6}
+:root{--acero:#20262e;--linea:#38414d;--claro:#eef1f4;--gris:#9aa6b4;--amarillo:#f2b705}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:flex;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-nav{width:15rem;flex:none;background:var(--panel);border-right:1px solid var(--linea);padding:1.75rem 1rem;display:flex;flex-direction:column;gap:1.5rem;box-shadow:2px 0 12px rgba(0,0,0,.04)}
-.marca{border-left:5px solid var(--acento);padding-left:.75rem}
-.marca h1{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:.01em}
-.marca p{margin:.15rem 0 0;font-size:.85rem;color:var(--suave)}
-nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
-nav a{display:block;padding:.65rem .85rem;border-radius:.6rem;color:var(--texto);text-decoration:none;font-weight:600;border:1px solid transparent;transition:background .15s,border-color .15s}
-nav a:hover,nav a:focus-visible{background:var(--acento-suave);border-color:var(--acento);outline:none}
-nav a[aria-current="page"]{background:var(--acento);border-color:var(--acento)}
-main{flex:1;min-width:0;display:flex}
-iframe{flex:1;width:100%;height:100%;border:0;background:#fff}
-@media (max-width:700px){
-  body{flex-direction:column}
-  nav{width:100%;flex-direction:row;align-items:center;gap:1rem;padding:.75rem 1rem;border-right:0;border-bottom:1px solid var(--linea)}
-  .marca p{display:none}
-  nav ul{flex-direction:row;overflow-x:auto}
-  nav a{white-space:nowrap}
-}
+body{margin:0;height:100vh;display:flex;background:var(--claro);font:16px/1.4 Barlow,system-ui,sans-serif}
+nav{width:16rem;flex:none;background:var(--acero);color:var(--claro);display:flex;flex-direction:column}
+.franja{height:12px;background:repeating-linear-gradient(135deg,var(--amarillo) 0 14px,#111 14px 28px)}
+header{padding:1.5rem 1.25rem;border-bottom:1px solid var(--linea)}
+h1{margin:0;font:700 2.1rem/1 "Barlow Condensed",sans-serif;letter-spacing:.03em}
+header p{margin:.4rem 0 0;color:var(--gris)}
+ul{list-style:none;margin:0;padding:1rem 0}
+a{display:block;padding:.8rem 1.25rem;color:var(--claro);text-decoration:none;font:600 1.25rem "Barlow Condensed",sans-serif;border-left:6px solid transparent}
+a:hover,a:focus-visible{background:var(--linea)}
+a[aria-current="page"]{background:var(--linea);border-left-color:var(--amarillo);color:var(--amarillo)}
+footer{margin-top:auto;padding:1rem 1.25rem;border-top:1px solid var(--linea);color:var(--gris);font-size:.85rem}
+iframe{flex:1;min-width:0;height:100%;border:0;background:#fff}
+@media (max-width:700px){body{flex-direction:column}nav{width:100%}header,footer{display:none}ul{display:flex;overflow-x:auto;padding:0}a{white-space:nowrap}}
 </style>
 </head>
 <body>
 <nav>
-  <div class="marca">
-    <h1>Perceptron</h1>
-    <p>Herramientas de análisis</p>
-  </div>
+  <div class="franja"></div>
+  <header>
+    <h1>PERCEPTRON</h1>
+    <p>Control dimensional</p>
+  </header>
   <ul id="menu"></ul>
+  <footer>Análisis de mediciones vs CMM</footer>
 </nav>
-<main>
-  <iframe id="visor" title="Proyecto"></iframe>
-</main>
+<iframe id="visor" title="Proyecto"></iframe>
 <script>
-// Para agregar otra página, copia una línea y cambia el nombre y la dirección.
 const PROYECTOS = [
   { nombre: "Correlación T2", url: "https://maripes.github.io/Correlacion_T2/" }
 ];
-
 const menu = document.getElementById("menu");
 const visor = document.getElementById("visor");
-
-function abrir(enlace, url) {
-  menu.querySelectorAll("a").forEach(a => a.removeAttribute("aria-current"));
-  enlace.setAttribute("aria-current", "page");
-  visor.src = url;
-}
-
 PROYECTOS.forEach((p, i) => {
   const li = document.createElement("li");
   const a = document.createElement("a");
   a.href = p.url;
   a.textContent = p.nombre;
-  a.addEventListener("click", e => { e.preventDefault(); abrir(a, p.url); });
+  a.onclick = e => {
+    e.preventDefault();
+    menu.querySelectorAll("a").forEach(x => x.removeAttribute("aria-current"));
+    a.setAttribute("aria-current", "page");
+    visor.src = p.url;
+  };
   li.append(a);
   menu.append(li);
-  if (i === 0) abrir(a, p.url);
+  if (i === 0) a.click();
 });
 </script>
 </body>
