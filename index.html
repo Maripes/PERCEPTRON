@@ -5,78 +5,64 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perceptron</title>
 <style>
-:root{color-scheme:light;--fondo:#f3f6fb;--panel:#e6ecf7;--texto:#17213a;--suave:#56617a;--linea:#c9d2e4;--enlace:#3b3fc4}
-@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#121a2e;--panel:#1a243d;--texto:#e8edf8;--suave:#a5b0c8;--linea:#2d3957;--enlace:#a3a8ff}}
+:root{--fondo:#f5f6f8;--panel:#ffffff;--texto:#1f2937;--suave:#6b7280;--linea:#dfe3e8;--acento:#f2b705;--acento-suave:#fff6d6}
 *{box-sizing:border-box}
-body{margin:0;height:100vh;display:flex;background:var(--fondo);color:var(--texto);font:17px/1.5 system-ui,sans-serif}
-nav{width:16rem;flex:none;background:var(--panel);border-right:1px solid var(--linea);padding:1.5rem 1rem;overflow-y:auto}
-h1{font:700 2rem/1.1 Georgia,serif;margin:0 0 1rem}
-nav ul{list-style:none;margin:0;padding:0}
-nav a{display:block;padding:.5rem .6rem;border-radius:.4rem;color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
-nav a:hover,nav a:focus-visible{background:var(--linea)}
-nav a[aria-current="page"]{background:var(--enlace);color:#fff}
-#estado{color:var(--suave);font-size:.95rem}
-main{flex:1;display:flex;min-width:0}
-iframe{flex:1;border:0;width:100%;height:100%;background:#fff}
-#vacio{margin:2rem;color:var(--suave)}
-@media (max-width:700px){body{flex-direction:column}nav{width:100%;max-height:40vh;border-right:0;border-bottom:1px solid var(--linea)}}
+body{margin:0;height:100vh;display:flex;background:var(--fondo);color:var(--texto);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+nav{width:15rem;flex:none;background:var(--panel);border-right:1px solid var(--linea);padding:1.75rem 1rem;display:flex;flex-direction:column;gap:1.5rem;box-shadow:2px 0 12px rgba(0,0,0,.04)}
+.marca{border-left:5px solid var(--acento);padding-left:.75rem}
+.marca h1{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:.01em}
+.marca p{margin:.15rem 0 0;font-size:.85rem;color:var(--suave)}
+nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.4rem}
+nav a{display:block;padding:.65rem .85rem;border-radius:.6rem;color:var(--texto);text-decoration:none;font-weight:600;border:1px solid transparent;transition:background .15s,border-color .15s}
+nav a:hover,nav a:focus-visible{background:var(--acento-suave);border-color:var(--acento);outline:none}
+nav a[aria-current="page"]{background:var(--acento);border-color:var(--acento)}
+main{flex:1;min-width:0;display:flex}
+iframe{flex:1;width:100%;height:100%;border:0;background:#fff}
+@media (max-width:700px){
+  body{flex-direction:column}
+  nav{width:100%;flex-direction:row;align-items:center;gap:1rem;padding:.75rem 1rem;border-right:0;border-bottom:1px solid var(--linea)}
+  .marca p{display:none}
+  nav ul{flex-direction:row;overflow-x:auto}
+  nav a{white-space:nowrap}
+}
 </style>
 </head>
 <body>
 <nav>
-<h1>Perceptron</h1>
-<p id="estado" role="status">Cargando proyectos…</p>
-<ul id="menu"></ul>
+  <div class="marca">
+    <h1>Perceptron</h1>
+    <p>Herramientas de análisis</p>
+  </div>
+  <ul id="menu"></ul>
 </nav>
 <main>
-<p id="vacio">Elige un proyecto del menú.</p>
-<iframe id="visor" title="Proyecto" hidden></iframe>
+  <iframe id="visor" title="Proyecto"></iframe>
 </main>
 <script>
-const USUARIO = "Maripes";
-const AQUI = "Perceptron";
-const estado = document.getElementById("estado");
+// Para agregar otra página, copia una línea y cambia el nombre y la dirección.
+const PROYECTOS = [
+  { nombre: "Correlación T2", url: "https://maripes.github.io/correlaciont2/" }
+];
+
 const menu = document.getElementById("menu");
 const visor = document.getElementById("visor");
-const vacio = document.getElementById("vacio");
 
 function abrir(enlace, url) {
   menu.querySelectorAll("a").forEach(a => a.removeAttribute("aria-current"));
   enlace.setAttribute("aria-current", "page");
   visor.src = url;
-  visor.hidden = false;
-  vacio.hidden = true;
 }
 
-async function cargar() {
-  try {
-    let repos = [], pagina = 1, lote;
-    do {
-      const r = await fetch(`https://api.github.com/users/${USUARIO}/repos?per_page=100&sort=updated&page=${pagina++}`);
-      if (!r.ok) throw new Error(r.status);
-      lote = await r.json();
-      repos = repos.concat(lote);
-    } while (lote.length === 100);
-
-    const proyectos = repos.filter(r => r.has_pages && r.name !== AQUI);
-    for (const repo of proyectos) {
-      const url = repo.name.toLowerCase() === (USUARIO + ".github.io").toLowerCase()
-        ? `https://${USUARIO}.github.io/`
-        : `https://${USUARIO}.github.io/${repo.name}/`;
-      const li = document.createElement("li");
-      const a = document.createElement("a");
-      a.href = url;
-      a.textContent = repo.name;
-      a.addEventListener("click", e => { e.preventDefault(); abrir(a, url); });
-      li.append(a);
-      menu.append(li);
-    }
-    estado.textContent = proyectos.length ? "" : "Todavía no hay proyectos con página publicada.";
-  } catch (e) {
-    estado.textContent = "No se pudieron cargar los proyectos. Espera un rato y recarga.";
-  }
-}
-cargar();
+PROYECTOS.forEach((p, i) => {
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = p.url;
+  a.textContent = p.nombre;
+  a.addEventListener("click", e => { e.preventDefault(); abrir(a, p.url); });
+  li.append(a);
+  menu.append(li);
+  if (i === 0) abrir(a, p.url);
+});
 </script>
 </body>
 </html>
