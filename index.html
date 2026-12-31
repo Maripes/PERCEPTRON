@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repositorios de Maripes</title>
+<style>
+:root{color-scheme:light;--fondo:#f3f6fb;--texto:#17213a;--suave:#56617a;--linea:#c9d2e4;--enlace:#3b3fc4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--fondo:#121a2e;--texto:#e8edf8;--suave:#a5b0c8;--linea:#2d3957;--enlace:#a3a8ff}}
+body{margin:0;background:var(--fondo);color:var(--texto);font:17px/1.55 system-ui,sans-serif}
+main{max-width:44rem;margin:0 auto;padding:3rem 1.25rem}
+h1{font:700 clamp(2.2rem,9vw,3.5rem)/1.05 Georgia,serif;margin:0 0 .5rem}
+p{color:var(--suave);margin:.25rem 0}
+a{color:var(--enlace)}
+ul{list-style:none;margin:2rem 0 0;padding:0}
+li{border-top:1px solid var(--linea);padding:1.1rem 0}
+li a{font-size:1.25rem;font-weight:600;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>Maripes</h1>
+<p>Todos mis repositorios en un solo lugar. <a href="https://github.com/Maripes">Ver perfil en GitHub</a></p>
+<p id="estado" role="status">Cargando repositorios…</p>
+<ul id="lista"></ul>
+</main>
+<script>
+const USUARIO = "Maripes";
+const estado = document.getElementById("estado");
+const lista = document.getElementById("lista");
+
+async function cargar() {
+  try {
+    let repos = [], pagina = 1, lote;
+    do {
+      const r = await fetch(`https://api.github.com/users/${USUARIO}/repos?per_page=100&sort=updated&page=${pagina++}`);
+      if (!r.ok) throw new Error(r.status);
+      lote = await r.json();
+      repos = repos.concat(lote);
+    } while (lote.length === 100);
+
+    for (const repo of repos) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = repo.html_url;
+      a.textContent = repo.name;
+      const desc = document.createElement("p");
+      desc.textContent = repo.description || "Sin descripción";
+      const info = document.createElement("p");
+      const fecha = new Date(repo.pushed_at).toLocaleDateString("es");
+      info.textContent = (repo.language ? repo.language + ", " : "") + "actualizado el " + fecha;
+      li.append(a, desc, info);
+      lista.append(li);
+    }
+    estado.textContent = repos.length ? `${repos.length} repositorios públicos` : "Todavía no hay repositorios públicos.";
+  } catch (e) {
+    estado.textContent = "No se pudieron cargar los repositorios. Espera un rato y recarga la página.";
+  }
+}
+cargar();
+</script>
+</body>
+</html>
